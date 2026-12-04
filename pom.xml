@@ -27,5 +27,6 @@
     </dependencyManagement>
     <modules>
         <module>infrastructure/config-service</module>
+        <module>infrastructure/discovery-service</module>
     </modules>
 </project>
