@@ -1,0 +1,21 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-service
+  profiles:
+    active: native
+  config:
+    import: "classpath:/config-repo/application.yml"
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: classpath:/config-repo
+      discovery:
+        enabled: false
+
+eureka:
+  client:
+    fetch-registry: false
