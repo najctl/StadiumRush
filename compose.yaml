@@ -1,0 +1,59 @@
+services:
+  config-service:
+    image: config-service:local
+    build:
+      context: .
+      dockerfile: infrastructure/Dockerfile
+      args:
+        SERVICE: config-service
+    environment:
+      SERVICE_HOSTNAME: config-service
+      EUREKA_URL: http://discovery-service:8761/eureka/
+    ports:
+      - "127.0.0.1:8888:8888"
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "echo > /dev/tcp/127.0.0.1/8888"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  discovery-service:
+    image: discovery-service:local
+    build:
+      context: .
+      dockerfile: infrastructure/Dockerfile
+      args:
+        SERVICE: discovery-service
+    environment:
+      CONFIG_SERVER_URL: http://config-service:8888
+      SERVICE_HOSTNAME: discovery-service
+      EUREKA_URL: http://discovery-service:8761/eureka/
+    depends_on:
+      config-service:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8761:8761"
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "echo > /dev/tcp/127.0.0.1/8761"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api-gateway:
+    image: api-gateway:local
+    build:
+      context: .
+      dockerfile: infrastructure/Dockerfile
+      args:
+        SERVICE: api-gateway
+    environment:
+      CONFIG_SERVER_URL: http://config-service:8888
+      SERVICE_HOSTNAME: api-gateway
+      EUREKA_URL: http://discovery-service:8761/eureka/
+    depends_on:
+      config-service:
+        condition: service_healthy
+      discovery-service:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
