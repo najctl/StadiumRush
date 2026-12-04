@@ -25,4 +25,7 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
+    <modules>
+        <module>infrastructure/config-service</module>
+    </modules>
 </project>
